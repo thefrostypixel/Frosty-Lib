@@ -32,7 +32,7 @@ public class OptionListScreen extends Screen {
     public final List<ButtonWidget> buttons = new ArrayList<>(List.of(new ButtonWidget().label(CommonComponents.GUI_DONE).onPress(this::onClose)));
 
     public OptionListScreen buttons(ButtonWidget... buttons) {
-        return this.buttons(Arrays.asList(buttons));
+        return buttons(Arrays.asList(buttons));
     }
     public OptionListScreen buttons(List<ButtonWidget> buttons) {
         this.buttons.clear();
@@ -41,10 +41,10 @@ public class OptionListScreen extends Screen {
     }
 
     public OptionListScreen leadingButton(ButtonWidget button) {
-        return this.leadingButtons(button);
+        return leadingButtons(button);
     }
     public OptionListScreen leadingButtons(ButtonWidget... buttons) {
-        return this.leadingButtons(Arrays.asList(buttons));
+        return leadingButtons(Arrays.asList(buttons));
     }
     public OptionListScreen leadingButtons(List<ButtonWidget> buttons) {
         this.buttons.addAll(0, buttons);
@@ -52,7 +52,7 @@ public class OptionListScreen extends Screen {
     }
 
     public OptionListScreen trailingButton(ButtonWidget button) {
-        return this.trailingButtons(button);
+        return trailingButtons(button);
     }
     public OptionListScreen trailingButtons(ButtonWidget... buttons) {
         return trailingButtons(Arrays.asList(buttons));
@@ -86,7 +86,7 @@ public class OptionListScreen extends Screen {
     }
 
     @Override public boolean keyPressed(@NonNull KeyEvent event) {
-        return this.getFocused() != null && this.getFocused().keyPressed(event) || super.keyPressed(event);
+        return getFocused() != null && getFocused().keyPressed(event) || super.keyPressed(event);
     }
 
     @Override public void onClose() {
