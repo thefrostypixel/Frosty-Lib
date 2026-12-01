@@ -42,6 +42,14 @@ public class KeybindWidget extends Button.Plain {
         return onSelect;
     }
 
+    public KeybindWidget enabled(boolean enabled) {
+        active = enabled;
+        return this;
+    }
+    public boolean enabled() {
+        return active;
+    }
+
     @Override public void extractContents(@NonNull GuiGraphicsExtractor graphics/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
         if (!this.isFocused()) {
             listening = false;

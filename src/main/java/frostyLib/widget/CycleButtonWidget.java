@@ -73,6 +73,14 @@ public class CycleButtonWidget<T extends CycleButtonWidget.Cyclable> extends But
         }
     }
 
+    public CycleButtonWidget<T> enabled(boolean enabled) {
+        active = enabled;
+        return this;
+    }
+    public boolean enabled() {
+        return active;
+    }
+
     @Override public void onPress(@NonNull InputWithModifiers input) {
         cycle(true);
     }

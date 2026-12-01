@@ -2,7 +2,6 @@ package frostyLib.widget;
 
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
@@ -37,19 +36,17 @@ public class ButtonWidget extends Button.Plain {
         return onPress;
     }
 
+    public ButtonWidget enabled(boolean enabled) {
+        active = enabled;
+        return this;
+    }
+    public boolean enabled() {
+        return active;
+    }
+
     @Override public void onPress(@NonNull InputWithModifiers input) {
         if (onPress != null) {
             onPress.run();
         }
-    }
-
-    @Override public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (click.button() == 0 || click.button() == 1) {
-            if (onPress != null) {
-                onPress.run();
-            }
-            return true;
-        }
-        return false;
     }
 }
