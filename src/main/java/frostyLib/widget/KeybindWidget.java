@@ -2,12 +2,15 @@ package frostyLib.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import org.jspecify.annotations.NonNull;
 
 import java.util.function.Consumer;
@@ -57,6 +60,7 @@ public class KeybindWidget extends Button.Plain {
     @Override public boolean keyPressed(@NonNull KeyEvent event) {
         if (listening) {
             listening = false;
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK/*? if <26.4-* {*//*, 1*//*?}*/));
             keybind = event.isEscape() ? InputConstants.UNKNOWN : InputConstants.getKey(event);
             setMessage(keybind.getDisplayName());
             if (onSelect != null) {
@@ -70,6 +74,7 @@ public class KeybindWidget extends Button.Plain {
     @Override public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
         if (listening) {
             listening = false;
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK/*? if <26.4-* {*//*, 1*//*?}*/));
             keybind = InputConstants.Type.MOUSE.getOrCreate(event.button());
             setMessage(keybind.getDisplayName());
             if (onSelect != null) {
