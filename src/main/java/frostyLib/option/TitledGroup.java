@@ -88,26 +88,39 @@ public class TitledGroup extends Group {
         return description;
     }
 
+    private final List<AbstractWidget> widgets = new ArrayList<>();
+    private final List<Double> widthWeights = new ArrayList<>();
+
+    public TitledGroup addWidget(AbstractWidget widget) {
+        return addWidget(widget, 1);
+    }
+    public TitledGroup addWidget(AbstractWidget widget, double widthWeight) {
+        widgets.add(widget);
+        widthWeights.add(widthWeight);
+        return this;
+    }
+
     @Override public List<AbstractWidget> widgets() {
         List<AbstractWidget> widgets = new ArrayList<>();
         if (collapsable) {
             widgets.add(button);
         }
         if (!collapsed) {
+            widgets.addAll(this.widgets);
             widgets.addAll(super.widgets());
         }
         return widgets;
     }
 
     @Override public int height(int width) {
-        return title() != null ? Math.max(3 + 9 * Minecraft.getInstance().font.split(title(), width - (collapsable ? 26 : 0)).size(), 20) : collapsable ? 20 : 0;
+        return Math.max(collapsable ? 20 : 0, Math.max(title == null ? 0 : 3 + 9 * Minecraft.getInstance().font.split(title, width - (collapsable ? 26 : 0)).size(), widgets.isEmpty() ? 0 : Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0))));
     }
 
     @Override public int render(GuiGraphicsExtractor graphics, int x, int y, int width/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
-        int height = collapsable ? 20 : 0;
-        if (title() != null) {
-            List<FormattedCharSequence> lines = Minecraft.getInstance().font.split(title(), width - (collapsable ? 26 : 0));
-            height = Math.max(3 + 9 * lines.size(), 20);
+        int titleWidth = widgets.isEmpty() ? width : Math.max(width - 200, width / 2);
+        List<FormattedCharSequence> lines = title == null ? null : Minecraft.getInstance().font.split(title, titleWidth - (collapsable ? 26 : 0));
+        int height = Math.max(collapsable ? 20 : 0, Math.max(title == null ? 0 : 3 + 9 * lines.size(), widgets.isEmpty() ? 0 : Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0))));
+        if (title != null) {
             double textY = y + (height - 9 * lines.size()) / 2. - 8.5;
             for (FormattedCharSequence line : lines) {
                 graphics.text(Minecraft.getInstance().font, line, x + (collapsable ? 26 : 0), (int) Math.ceil(textY += 9), CommonColors.WHITE);
@@ -121,6 +134,24 @@ public class TitledGroup extends Group {
             button.extractRenderState(graphics/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);
         }
         if (!collapsed) {
+            if (!widgets.isEmpty()) {
+                int widgetsWidth = width - titleWidth;
+                double totalWidthWeights = 0;
+                for (int i = 0; i < widgets.size(); i++) {
+                    totalWidthWeights += widthWeights.get(i);
+                }
+                int right = x + width;
+                int widgetX = right - widgetsWidth;
+                for (int i = 0; i < widgets.size(); i++) {
+                    if (widgets.get(i) != null) {
+                        widgets.get(i).setWidth(i + 1 == widgets.size() ? right - widgetX : (int) (widgetsWidth * widthWeights.get(i) / totalWidthWeights));
+                        widgets.get(i).setX(widgetX);
+                        widgets.get(i).setY(y + (height - widgets.get(i).getHeight()) / 2);
+                        widgets.get(i).extractRenderState(graphics/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);
+                        widgetX += widgets.get(i).getWidth();
+                    }
+                }
+            }
             return height + super.render(graphics, x, y + height, width/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);
         }
         return height;
