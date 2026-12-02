@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 
 public class KeybindWidget extends Button.Plain {
     public KeybindWidget() {
-        super(0, 0, 0, 0, InputConstants.UNKNOWN.getDisplayName(), button -> {}, textSupplier -> Component.empty().append(InputConstants.UNKNOWN.getDisplayName()));
+        super(0, 0, 0, 20, InputConstants.UNKNOWN.getDisplayName(), button -> {}, textSupplier -> Component.empty().append(InputConstants.UNKNOWN.getDisplayName()));
     }
 
     private boolean listening = false;

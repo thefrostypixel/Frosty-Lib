@@ -5,11 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
-import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -83,10 +81,6 @@ public class OptionListScreen extends Screen {
             addWidget(button);
             x += buttonWidth + 6;
         }
-    }
-
-    @Override public boolean keyPressed(@NonNull KeyEvent event) {
-        return getFocused() != null && getFocused().keyPressed(event) || super.keyPressed(event);
     }
 
     @Override public void onClose() {

@@ -23,7 +23,7 @@ public class CycleButtonWidget<T extends CycleButtonWidget.Cyclable> extends But
     }
 
     public CycleButtonWidget() {
-        super(0, 0, 0, 0, Component.empty(), button -> {}, textSupplier -> Component.empty());
+        super(0, 0, 0, 20, Component.empty(), button -> {}, textSupplier -> Component.empty());
     }
 
     private T selected = null;
@@ -69,7 +69,9 @@ public class CycleButtonWidget<T extends CycleButtonWidget.Cyclable> extends But
                 selected = options[(index + (forward ? 1 : -1) + options.length) % options.length];
             }
             this.setMessage(selected == null ? Component.empty() : selected.text());
-            onCycle.accept(selected);
+            if (onCycle != null) {
+                onCycle.accept(selected);
+            }
         }
     }
 

@@ -74,13 +74,13 @@ public class LabeledOption extends ListWidget.Option {
     }
 
     @Override public int height(int width) {
-        return Math.max(3 + 9 * Minecraft.getInstance().font.split(label(), widgets.isEmpty() ? width : Math.max(width - 200, width / 2)).size(), 20);
+        return Math.max(3 + 9 * Minecraft.getInstance().font.split(label(), widgets.isEmpty() ? width : Math.max(width - 200, width / 2)).size(), Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0)));
     }
 
     @Override public int render(GuiGraphicsExtractor graphics, int x, int y, int width/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
         int labelWidth = widgets.isEmpty() ? width : Math.max(width - 200, width / 2);
         List<FormattedCharSequence> lines = Minecraft.getInstance().font.split(label(), labelWidth);
-        int height = Math.max(3 + 9 * lines.size(), 20);
+        int height = Math.max(3 + 9 * lines.size(), Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0)));
         double textY = y + (height - 9 * lines.size()) / 2. - 8.5;
         for (FormattedCharSequence line : lines) {
             graphics.text(Minecraft.getInstance().font, line, x, (int) Math.ceil(textY += 9), CommonColors.WHITE);
@@ -103,7 +103,6 @@ public class LabeledOption extends ListWidget.Option {
             for (int i = 0; i < widgets.size(); i++) {
                 if (widgets.get(i) != null) {
                     widgets.get(i).setWidth(i + 1 == widgets.size() ? right - x : (int) (widgetsWidth * widthWeights.get(i) / totalWidthWeights));
-                    widgets.get(i).setHeight(20);
                     widgets.get(i).setX(x);
                     widgets.get(i).setY(y + (height - widgets.get(i).getHeight()) / 2);
                     widgets.get(i).extractRenderState(graphics/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);

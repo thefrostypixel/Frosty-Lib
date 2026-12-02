@@ -7,7 +7,7 @@ import org.jspecify.annotations.NonNull;
 
 public class ButtonWidget extends Button.Plain {
     public ButtonWidget() {
-        super(0, 0, 0, 0, Component.empty(), button -> {}, textSupplier -> Component.empty());
+        super(0, 0, 0, 20, Component.empty(), button -> {}, textSupplier -> Component.empty());
     }
 
     private Component label = null;

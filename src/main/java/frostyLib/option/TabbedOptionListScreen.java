@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /*? if >=26.4-* {*/import net.minecraft.client.gui.GuiPipeline;/*?}*/
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 /*? if <26.4-* {*//*import net.minecraft.client.renderer.RenderPipelines;*//*?}*/
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -16,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.CommonColors;
-import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -166,10 +164,6 @@ public class TabbedOptionListScreen extends Screen {
             addWidget(button);
             x += buttonWidth + 6;
         }
-    }
-
-    @Override public boolean keyPressed(@NonNull KeyEvent event) {
-        return getFocused() != null && getFocused().keyPressed(event) || super.keyPressed(event);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
