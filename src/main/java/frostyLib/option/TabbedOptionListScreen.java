@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.CommonColors;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,11 +45,13 @@ public class TabbedOptionListScreen extends Screen {
     public TabbedOptionListScreen tabs(List<Tab> tabs) {
         this.tabs.clear();
         this.tabs.addAll(tabs);
+        scrollIntoView();
         return this;
     }
 
     public Tab leadingTab() {
         tabs.addFirst(new Tab());
+        scrollIntoView();
         return tabs.getFirst();
     }
     public TabbedOptionListScreen leadingTab(Tab tab) {
@@ -59,11 +62,13 @@ public class TabbedOptionListScreen extends Screen {
     }
     public TabbedOptionListScreen leadingTabs(List<Tab> tabs) {
         this.tabs.addAll(0, tabs);
+        scrollIntoView();
         return this;
     }
 
     public Tab trailingTab() {
         tabs.add(new Tab());
+        scrollIntoView();
         return tabs.getLast();
     }
     public TabbedOptionListScreen trailingTab(Tab tab) {
@@ -74,6 +79,7 @@ public class TabbedOptionListScreen extends Screen {
     }
     public TabbedOptionListScreen trailingTabs(List<Tab> tabs) {
         this.tabs.addAll(tabs);
+        scrollIntoView();
         return this;
     }
 
@@ -92,6 +98,7 @@ public class TabbedOptionListScreen extends Screen {
         } else if (tabs.contains(tab)) {
             shown = tab;
         }
+        scrollIntoView();
         return this;
     }
 
@@ -128,21 +135,50 @@ public class TabbedOptionListScreen extends Screen {
         return this;
     }
 
+    private int tabScroll = 0;
+    private void scrollIntoView() {
+        if (shown() != null) {
+            int[] tabWidths = tabWidths();
+            int tabsWidth = 0;
+            for (int width : tabWidths) {
+                tabsWidth += width;
+            }
+            int x = (int) (.5 * width - .5 * tabsWidth);
+            for (int i = 0; i < tabs.size(); i++) {
+                if (tabs.get(i) == shown) {
+                    tabScroll = Math.max(Math.min(tabScroll, x - 18), x + tabWidths[i] - width + 18);
+                    return;
+                }
+                x += tabWidths[i];
+            }
+        }
+    }
+
+    private int[] tabWidths() {
+        int tabsWidth = tabs.stream().mapToInt(tab -> tab.label == null ? 0 : font.width(tab.label)).sum();
+        return tabs.stream().mapToInt(tab -> tab.label == null ? 0 : font.width(tab.label) + Math.clamp((width - tabsWidth) / tabs.size(), 14, 100) - 1).toArray();
+    }
+
     @Override public void extractRenderState(GuiGraphicsExtractor graphics/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
         clearWidgets();
         graphics.centeredText(font, getTitle(), width / 2, 10, CommonColors.WHITE);
         if (shown() != null) {
-            int[] tabsWidths = tabs.stream().mapToInt(tab -> font.width(tab.label) + 100).toArray();
-            int x = (int) (.5 * width - .5 * tabs.stream().mapToInt(tab -> font.width(tab.label) + 100).sum());
+            int[] tabWidths = tabWidths();
+            int tabsWidth = 0;
+            for (int width : tabWidths) {
+                tabsWidth += width;
+            }
+            tabScroll = tabsWidth < width ? 0 : Math.clamp(tabScroll, -(tabsWidth - width + 3) / 2, ((tabsWidth - width + 3) / 2));
+            int x = (int) (.5 * width - .5 * tabsWidth - tabScroll);
             for (int i = 0; i < tabs.size(); i++) {
-                if (Math.abs(minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()) - 38) < 12 && Math.abs(minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) - x - .5 *  tabsWidths[i]) < .5 *  tabsWidths[i]) {
+                if (Math.abs(minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()) - 38) < 12 && /*Math.abs(minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) - x - .5 * tabWidths[i]) < .5 * tabWidths[i]*/x <= minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) && minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) < x + tabWidths[i]) {
                     graphics.requestCursor(CursorTypes.POINTING_HAND);
-                    graphics.blitSprite(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, tabs.get(i) == shown ? tabActiveHighlighted : tabHighlighted, x, 26, tabsWidths[i], 22);
+                    graphics.blitSprite(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, tabs.get(i) == shown ? tabActiveHighlighted : tabHighlighted, x, 26, tabWidths[i], 22);
                 } else {
-                    graphics.blitSprite(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, tabs.get(i) == shown ? tabActive : tab, x, 26, tabsWidths[i], 22);
+                    graphics.blitSprite(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, tabs.get(i) == shown ? tabActive : tab, x, 26, tabWidths[i], 22);
                 }
-                graphics.centeredText(font, tabs.get(i).label, x + tabsWidths[i] / 2, (tabs.get(i) == shown ? 38 : 40) - font.lineHeight / 2, CommonColors.WHITE);
-                x += tabsWidths[i];
+                graphics.centeredText(font, tabs.get(i).label, x + (tabWidths[i] + 1) / 2, (tabs.get(i) == shown ? 38 : 40) - font.lineHeight / 2, CommonColors.WHITE);
+                x += tabWidths[i];
             }
 
             shown.setPosition(0, 50);
@@ -166,12 +202,16 @@ public class TabbedOptionListScreen extends Screen {
         }
     }
 
-    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        int x = (int) (event.x() - .5 * width + .5 * tabs.stream().mapToInt(tab -> font.width(tab.label) + 100).sum());
+    @Override public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
+        int[] tabWidths = tabWidths();
+        int tabsWidth = 0;
+        for (int width : tabWidths) {
+            tabsWidth += width;
+        }
+        int x = (int) (event.x() - .5 * width + .5 * tabsWidth + tabScroll);
         if (Math.abs(event.y() - 38) < 12 && x > 0) {
-            int[] tabsWidths = tabs.stream().mapToInt(tab -> font.width(tab.label) + 100).toArray();
-            for (int i = 0; i < tabsWidths.length; i++) {
-                x -= tabsWidths[i];
+            for (int i = 0; i < tabWidths.length; i++) {
+                x -= tabWidths[i];
                 if (x < 0) {
                     if (shown() != tabs.get(i)) {
                         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK/*? if <26.4-* {*//*, 1*//*?}*/));
@@ -182,6 +222,14 @@ public class TabbedOptionListScreen extends Screen {
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (Math.abs(y - 38) < 12) {
+            tabScroll += (int) (10 * (scrollX - scrollY));
+            return true;
+        }
+        return super.mouseScrolled(x, y, scrollX, scrollY);
     }
 
     @Override public void onClose() {
