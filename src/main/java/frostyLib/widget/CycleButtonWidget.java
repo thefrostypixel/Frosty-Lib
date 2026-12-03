@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 
 public class CycleButtonWidget<T extends CycleButtonWidget.Cyclable> extends Button.Plain {
     public static <T extends Enum<?> & Cyclable> CycleButtonWidget<T> ofSelected(T selected) {
-        return new CycleButtonWidget<T>().options((T[]) selected.getClass().getEnumConstants()).selected(selected);
+        return new CycleButtonWidget<T>().options((T[]) selected.getDeclaringClass().getEnumConstants()).selected(selected);
     }
 
     public CycleButtonWidget() {
@@ -102,7 +102,7 @@ public class CycleButtonWidget<T extends CycleButtonWidget.Cyclable> extends But
         }
 
         default MutableComponent text() {
-            TranslationPath path = getClass().getAnnotation(TranslationPath.class);
+            TranslationPath path = ((this instanceof Enum<?> e) ? e.getDeclaringClass() : getClass()).getAnnotation(TranslationPath.class);
             String name = (this instanceof Enum<?> e) ? e.name() : toString();
             name = name.isEmpty() ? "" : Character.toLowerCase(name.charAt(0)) + name.substring(1);
             return path != null ? Component.translatable(path.value() + "." + name) : Component.literal(name);
