@@ -74,11 +74,11 @@ public class LabeledOption extends ListWidget.Option {
     }
 
     @Override public int height(int width) {
-        return Math.max(label == null ? 20 : 3 + 9 * Minecraft.getInstance().font.split(label, widgets.isEmpty() ? width : Math.max(width - 200, width / 2)).size(), widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0));
+        return Math.max(label == null ? 20 : 3 + 9 * Minecraft.getInstance().font.split(label, widgets.isEmpty() ? width : Math.max(width - 200, width - Minecraft.getInstance()./*? if <26.2-* {*//*screen*//*?} else {*/gui.screen()/*?}*/.width / 2 + 32)).size(), widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0));
     }
 
     @Override public int render(GuiGraphicsExtractor graphics, int x, int y, int width/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
-        int labelWidth = widgets.isEmpty() ? width : Math.max(width - 200, width / 2);
+        int labelWidth = widgets.isEmpty() ? width : Math.max(width - 200, width - Minecraft.getInstance()./*? if <26.2-* {*//*screen*//*?} else {*/gui.screen()/*?}*/.width / 2 + 32);
         List<FormattedCharSequence> lines = label == null ? new ArrayList<>() : Minecraft.getInstance().font.split(label, labelWidth);
         int height = Math.max(label == null ? 20 : 3 + 9 * lines.size(), widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0));
         double textY = y + (height - 9 * lines.size()) / 2. - 8.5;
