@@ -139,11 +139,7 @@ public class TabbedOptionListScreen extends Screen {
     private void scrollIntoView() {
         if (shown() != null) {
             int[] tabWidths = tabWidths();
-            int tabsWidth = 0;
-            for (int width : tabWidths) {
-                tabsWidth += width;
-            }
-            int x = (int) (.5 * width - .5 * tabsWidth);
+            int x = (int) (.5 * width - .5 * Arrays.stream(tabWidths).sum());
             for (int i = 0; i < tabs.size(); i++) {
                 if (tabs.get(i) == shown) {
                     tabScroll = Math.max(Math.min(tabScroll, x - 18), x + tabWidths[i] - width + 18);
@@ -164,11 +160,8 @@ public class TabbedOptionListScreen extends Screen {
         graphics.centeredText(font, getTitle(), width / 2, 10, CommonColors.WHITE);
         if (shown() != null) {
             int[] tabWidths = tabWidths();
-            int tabsWidth = 0;
-            for (int width : tabWidths) {
-                tabsWidth += width;
-            }
-            tabScroll = tabsWidth < width ? 0 : Math.clamp(tabScroll, -(tabsWidth - width + 3) / 2, ((tabsWidth - width + 3) / 2));
+            int tabsWidth = Arrays.stream(tabWidths).sum();
+            tabScroll = tabsWidth < width ? 0 : Math.clamp(tabScroll, -(tabsWidth - width + 3) / 2, (tabsWidth - width + 3) / 2);
             int x = (int) (.5 * width - .5 * tabsWidth - tabScroll);
             for (int i = 0; i < tabs.size(); i++) {
                 if (Math.abs(minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()) - 38) < 12 && /*Math.abs(minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) - x - .5 * tabWidths[i]) < .5 * tabWidths[i]*/x <= minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) && minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) < x + tabWidths[i]) {
@@ -204,10 +197,7 @@ public class TabbedOptionListScreen extends Screen {
 
     @Override public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
         int[] tabWidths = tabWidths();
-        int tabsWidth = 0;
-        for (int width : tabWidths) {
-            tabsWidth += width;
-        }
+        int tabsWidth = Arrays.stream(tabWidths).sum();
         int x = (int) (event.x() - .5 * width + .5 * tabsWidth + tabScroll);
         if (Math.abs(event.y() - 38) < 12 && x > 0) {
             for (int i = 0; i < tabWidths.length; i++) {

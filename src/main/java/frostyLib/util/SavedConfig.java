@@ -13,6 +13,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.Objects;
 
 public interface SavedConfig {
     @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) @interface Path {
@@ -36,9 +37,7 @@ public interface SavedConfig {
     }
 
     private static String path(Class<?> config) {
-        if (config.getAnnotation(Path.class) == null) {
-            throw new MissingPath(config);
-        }
+        Objects.requireNonNull(config.getAnnotation(Path.class));
         return config.getAnnotation(Path.class).value();
     }
 

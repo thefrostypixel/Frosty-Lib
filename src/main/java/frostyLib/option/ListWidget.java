@@ -18,6 +18,7 @@ import org.jspecify.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
 
 class ListWidget extends AbstractContainerWidget {
     private static final Identifier menuListBackground = Identifier.withDefaultNamespace("textures/gui/menu_list_background.png");
@@ -34,13 +35,7 @@ class ListWidget extends AbstractContainerWidget {
     }
 
     public List<AbstractWidget> widgets() {
-        List<AbstractWidget> widgets = new ArrayList<>();
-        for (Option option : options) {
-            if (option.visible()) {
-                widgets.addAll(option.widgets());
-            }
-        }
-        return widgets;
+        return options.stream().filter(Option::visible).flatMap(option -> option.widgets().stream()).collect(Collectors.toList());
     }
 
     @Override public @NonNull List<? extends GuiEventListener> children() {

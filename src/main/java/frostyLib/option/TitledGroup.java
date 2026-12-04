@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.FormattedCharSequence;
@@ -12,6 +11,7 @@ import net.minecraft.util.FormattedCharSequence;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.stream.IntStream;
 
 public class TitledGroup extends Group {
     public TitledGroup() {
@@ -105,8 +105,8 @@ public class TitledGroup extends Group {
         if (collapsable) {
             widgets.add(button);
         }
+        widgets.addAll(this.widgets);
         if (!collapsed) {
-            widgets.addAll(this.widgets);
             widgets.addAll(super.widgets());
         }
         return widgets;

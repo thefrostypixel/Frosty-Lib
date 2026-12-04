@@ -22,6 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 public class TextInputWidget extends AbstractWidget {
     private static final Identifier textField = Identifier.withDefaultNamespace("widget/text_field");
@@ -190,11 +193,7 @@ public class TextInputWidget extends AbstractWidget {
                 if (cursorLine == highlightLine) {
                     Minecraft.getInstance().keyboardHandler.setClipboard(text.get(cursorLine).substring(Math.min(cursorIndex, highlightIndex), Math.max(cursorIndex, highlightIndex)));
                 } else {
-                    StringBuilder string = new StringBuilder(text.get(Math.min(cursorLine, highlightLine)).substring(cursorLine < highlightLine ? cursorIndex : highlightIndex));
-                    for (int i = Math.min(cursorLine, highlightLine) + 1; i < Math.max(cursorLine, highlightLine); i++) {
-                        string.append("\n").append(text.get(i));
-                    }
-                    Minecraft.getInstance().keyboardHandler.setClipboard(string + "\n" + text.get(cursorLine).substring(0, cursorLine < highlightLine ? highlightIndex : cursorIndex));
+                    Minecraft.getInstance().keyboardHandler.setClipboard(IntStream.range(Math.min(cursorLine, highlightLine) + 1, Math.max(cursorLine, highlightLine)).mapToObj(i -> "\n" + text.get(i)).collect(Collectors.joining("", text.get(Math.min(cursorLine, highlightLine)).substring(cursorLine < highlightLine ? cursorIndex : highlightIndex), "")) + '\n' + text.get(cursorLine).substring(0, cursorLine < highlightLine ? highlightIndex : cursorIndex));
                 }
                 if (event.isCut()) {
                     removeHighlighted();
@@ -207,7 +206,7 @@ public class TextInputWidget extends AbstractWidget {
             insert(Minecraft.getInstance().keyboardHandler.getClipboard().replace("\r", ""));
             return true;
         }
-        else if (Keybind.matches(event, InputConstants.getKey("key.keyboard.left")) || Keybind.matches(event, InputConstants.getKey("key.keyboard.right")) || Keybind.matches(event, InputConstants.getKey("key.keyboard.up")) || Keybind.matches(event, InputConstants.getKey("key.keyboard.down"))) {
+        else if (Stream.of("key.keyboard.left", "key.keyboard.right", "key.keyboard.up", "key.keyboard.down").anyMatch(s -> Keybind.matches(event, InputConstants.getKey(s)))) {
             if (event.hasShiftDown()) {
                 if (Keybind.matches(event, InputConstants.getKey("key.keyboard.left"))) {
                     if (0 < cursorIndex) {
@@ -218,7 +217,7 @@ public class TextInputWidget extends AbstractWidget {
                     }
                 } else if (Keybind.matches(event, InputConstants.getKey("key.keyboard.right"))) {
                     if (cursorIndex < text.get(cursorLine).length()) {
-                        cursorIndex = cursorIndex + 1;
+                        cursorIndex++;
                     } else if (cursorLine + 1 < text.size()) {
                         cursorLine++;
                         cursorIndex = 0;

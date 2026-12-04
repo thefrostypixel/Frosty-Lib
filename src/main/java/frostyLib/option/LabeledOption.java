@@ -11,9 +11,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.stream.IntStream;
 
 public class LabeledOption extends ListWidget.Option {
-
     @Override public LabeledOption visible(BooleanSupplier visible) {
         super.visible(visible);
         return this;
@@ -93,16 +93,12 @@ public class LabeledOption extends ListWidget.Option {
             graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font, Arrays.stream(description.getString().split("\n")).map(s -> (Component) Component.literal(s)).toList(), mouseX, mouseY);
         }
         if (!widgets.isEmpty()) {
-            int widgetsWidth = width - labelWidth;
-            double totalWidthWeights = 0;
-            for (int i = 0; i < widgets.size(); i++) {
-                totalWidthWeights += widthWeights.get(i);
-            }
+            double totalWidthWeights = IntStream.range(0, widgets.size()).mapToDouble(widthWeights::get).sum();
             int right = x + width;
-            x = right - widgetsWidth;
+            x = right + labelWidth - width;
             for (int i = 0; i < widgets.size(); i++) {
                 if (widgets.get(i) != null) {
-                    widgets.get(i).setWidth(i + 1 == widgets.size() ? right - x : (int) (widgetsWidth * widthWeights.get(i) / totalWidthWeights));
+                    widgets.get(i).setWidth(i + 1 == widgets.size() ? right - x : (int) Math.round((width - labelWidth) * widthWeights.get(i) / totalWidthWeights));
                     widgets.get(i).setX(x);
                     widgets.get(i).setY(y + (height - widgets.get(i).getHeight()) / 2);
                     widgets.get(i).extractRenderState(graphics/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);

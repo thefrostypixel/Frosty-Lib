@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
 
 public class Group extends ListWidget.Option {
     @Override public Group visible(BooleanSupplier visible) {
@@ -30,22 +31,26 @@ public class Group extends ListWidget.Option {
 
     private final List<ListWidget.Option> children = new ArrayList<>();
 
-    public void add(ListWidget.Option... options) {
+    public Group add(ListWidget.Option... options) {
         children.addAll(Arrays.asList(options));
+        return this;
     }
-    public void add(int index, ListWidget.Option... options) {
+    public Group add(int index, ListWidget.Option... options) {
         children.addAll(index, Arrays.asList(options));
+        return this;
     }
 
-    public void remove(int index) {
-        children.remove(index);
+    public ListWidget.Option remove(int index) {
+        return children.remove(index);
     }
-    public void remove(ListWidget.Option... options) {
+    public Group remove(ListWidget.Option... options) {
         children.removeAll(Arrays.asList(options));
+        return this;
     }
 
-    public void clear() {
+    public Group clear() {
         children.clear();
+        return this;
     }
 
     public ListWidget.Option get(int index) {
@@ -69,19 +74,11 @@ public class Group extends ListWidget.Option {
     }
 
     @Override public List<AbstractWidget> widgets() {
-        List<AbstractWidget> widgets = new ArrayList<>();
-        for (ListWidget.Option child : children) {
-            widgets.addAll(child.widgets());
-        }
-        return widgets;
+        return children.stream().flatMap(child -> child.widgets().stream()).collect(Collectors.toList());
     }
 
     @Override public int height(int width) {
-        int height = 0;
-        for (ListWidget.Option option : children) {
-            height += option.visible() ? option.height(width - (indentChildren ? 26 : 0)) : 0;
-        }
-        return height;
+        return children.stream().mapToInt(option -> option.visible() ? option.height(width - (indentChildren ? 26 : 0)) : 0).sum();
     }
 
     @Override public int render(GuiGraphicsExtractor graphics, int x, int y, int width/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
