@@ -273,32 +273,30 @@ public class TextInputWidget extends AbstractWidget {
                     }
                 }
             }
-            else {
-                if (Keybind.matches(event, InputConstants.getKey("key.keyboard.left")) || Keybind.matches(event, InputConstants.getKey("key.keyboard.up"))) {
-                    if (cursorLine < highlightLine) {
-                        highlightLine = cursorLine;
-                        highlightIndex = cursorIndex;
-                    } else if (highlightLine < cursorLine) {
-                        cursorLine = highlightLine;
-                        cursorIndex = highlightIndex;
-                    } else if (cursorIndex < highlightIndex) {
-                        highlightIndex = cursorIndex;
-                    } else if (highlightIndex < cursorIndex) {
-                        cursorIndex = highlightIndex;
-                    }
+            else if (Keybind.matches(event, InputConstants.getKey("key.keyboard.left")) || Keybind.matches(event, InputConstants.getKey("key.keyboard.up"))) {
+                if (cursorLine < highlightLine) {
+                    highlightLine = cursorLine;
+                    highlightIndex = cursorIndex;
+                } else if (highlightLine < cursorLine) {
+                    cursorLine = highlightLine;
+                    cursorIndex = highlightIndex;
+                } else if (cursorIndex < highlightIndex) {
+                    highlightIndex = cursorIndex;
+                } else if (highlightIndex < cursorIndex) {
+                    cursorIndex = highlightIndex;
                 }
-                else {
-                    if (cursorLine < highlightLine) {
-                        cursorLine = highlightLine;
-                        cursorIndex = highlightIndex;
-                    } else if (highlightLine < cursorLine) {
-                        highlightLine = cursorLine;
-                        highlightIndex = cursorIndex;
-                    } else if (cursorIndex < highlightIndex) {
-                        cursorIndex = highlightIndex;
-                    } else if (highlightIndex < cursorIndex) {
-                        highlightIndex = cursorIndex;
-                    }
+            }
+            else {
+                if (cursorLine < highlightLine) {
+                    cursorLine = highlightLine;
+                    cursorIndex = highlightIndex;
+                } else if (highlightLine < cursorLine) {
+                    highlightLine = cursorLine;
+                    highlightIndex = cursorIndex;
+                } else if (cursorIndex < highlightIndex) {
+                    cursorIndex = highlightIndex;
+                } else if (highlightIndex < cursorIndex) {
+                    highlightIndex = cursorIndex;
                 }
             }
             focusStart = Util.getMillis();

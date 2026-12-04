@@ -113,13 +113,13 @@ public class TitledGroup extends Group {
     }
 
     @Override public int height(int width) {
-        return Math.max(collapsable ? 20 : 0, Math.max(title == null ? 0 : 3 + 9 * Minecraft.getInstance().font.split(title, (widgets.isEmpty() ? width : Math.max(width - 200, width - Minecraft.getInstance()./*? if <26.2-* {*//*screen*//*?} else {*/gui.screen()/*?}*/.width / 2 + 32)) - (collapsable ? 26 : 0)).size(), widgets.isEmpty() ? 0 : Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0))));
+        return Math.max(collapsable || title != null ? 20 : 0, Math.max(title == null ? 0 : 3 + 9 * Minecraft.getInstance().font.split(title, (widgets.isEmpty() ? width : Math.max(width - 200, width - Minecraft.getInstance()./*? if <26.2-* {*//*screen*//*?} else {*/gui.screen()/*?}*/.width / 2 + 32)) - (collapsable ? 26 : 0)).size(), widgets.isEmpty() ? 0 : Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0))));
     }
 
     @Override public int render(GuiGraphicsExtractor graphics, int x, int y, int width/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
         int titleWidth = widgets.isEmpty() ? width : Math.max(width - 200, width - Minecraft.getInstance()./*? if <26.2-* {*//*screen*//*?} else {*/gui.screen()/*?}*/.width / 2 + 32);
         List<FormattedCharSequence> lines = title == null ? null : Minecraft.getInstance().font.split(title, titleWidth - (collapsable ? 26 : 0));
-        int height = Math.max(collapsable ? 20 : 0, Math.max(title == null ? 0 : 3 + 9 * lines.size(), widgets.isEmpty() ? 0 : Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0))));
+        int height = Math.max(collapsable || title != null ? 20 : 0, Math.max(title == null ? 0 : 3 + 9 * lines.size(), widgets.isEmpty() ? 0 : Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0))));
         if (title != null) {
             double textY = y + (height - 9 * lines.size()) / 2. - 8.5;
             for (FormattedCharSequence line : lines) {
