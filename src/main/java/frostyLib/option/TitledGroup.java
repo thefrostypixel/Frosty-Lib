@@ -133,25 +133,21 @@ public class TitledGroup extends Group {
             button.setY(y + height / 2 - 10);
             button.extractRenderState(graphics/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);
         }
-        if (!collapsed) {
-            if (!widgets.isEmpty()) {
-                int widgetsWidth = width - titleWidth;
-                double totalWidthWeights = 0;
-                for (int i = 0; i < widgets.size(); i++) {
-                    totalWidthWeights += widthWeights.get(i);
-                }
-                int right = x + width;
-                int widgetX = right - widgetsWidth;
-                for (int i = 0; i < widgets.size(); i++) {
-                    if (widgets.get(i) != null) {
-                        widgets.get(i).setWidth(i + 1 == widgets.size() ? right - widgetX : (int) (widgetsWidth * widthWeights.get(i) / totalWidthWeights));
-                        widgets.get(i).setX(widgetX);
-                        widgets.get(i).setY(y + (height - widgets.get(i).getHeight()) / 2);
-                        widgets.get(i).extractRenderState(graphics/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);
-                        widgetX += widgets.get(i).getWidth();
-                    }
+        if (!widgets.isEmpty()) {
+            double totalWidthWeights = IntStream.range(0, widgets.size()).mapToDouble(widthWeights::get).sum();
+            int right = x + width;
+            int widgetX = right + titleWidth - width;
+            for (int i = 0; i < widgets.size(); i++) {
+                if (widgets.get(i) != null) {
+                    widgets.get(i).setWidth(i + 1 == widgets.size() ? right - widgetX : (int) Math.round((width - titleWidth) * widthWeights.get(i) / totalWidthWeights));
+                    widgets.get(i).setX(widgetX);
+                    widgets.get(i).setY(y + (height - widgets.get(i).getHeight()) / 2);
+                    widgets.get(i).extractRenderState(graphics/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);
+                    widgetX += widgets.get(i).getWidth();
                 }
             }
+        }
+        if (!collapsed) {
             return height + super.render(graphics, x, y + height, width/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);
         }
         return height;
