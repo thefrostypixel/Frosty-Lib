@@ -1,5 +1,5 @@
 plugins {
-    id "net.fabricmc.fabric-loom" version "1.17.17"
+    id "net.fabricmc.fabric-loom" version "1.19-SNAPSHOT"
 }
 
 def mapVersion(Map<String, ?> map) {
@@ -31,7 +31,7 @@ def options = [
             "~26.1-*": "0.155.3+26.1.2",
             "~26.2-*": "0.161.0+26.2",
             "~26.3-*": "0.166.2+26.3",
-            "~26.4-*": "0.167.1+26.4",
+            "~26.4-*": "0.168.1+26.4",
         ),
         range: "*",
     ],
