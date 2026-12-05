@@ -9,7 +9,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-//import net.minecraft.client.renderer./*? if >=26.4-* {*/pipeline./*?}*/RenderPipelines;
 /*? if <26.4-* {*//*import net.minecraft.client.renderer.RenderPipelines;*//*?}*/
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.Identifier;
@@ -65,9 +64,9 @@ class ListWidget extends AbstractContainerWidget {
     }
 
     @Override public void extractWidgetRenderState(GuiGraphicsExtractor graphics/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
-        graphics.blit(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, /*? if <26.4-* {*//*Minecraft.getInstance().level == null ? *//*?}*/menuListBackground/*? if <26.4-* {*/ /*: inworldMenuListBackground*//*?}*/, getX(), getY(), getRight(), getBottom() + (int) scrollAmount(), getWidth(), getHeight(), 32, 32);
-        graphics.blit(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, /*? if <26.4-* {*//*Minecraft.getInstance().level == null ? *//*?}*/Screen.HEADER_SEPARATOR/*? if <26.4-* {*/ /*: Screen.INWORLD_HEADER_SEPARATOR*//*?}*/, getX(), getY() - 2, 0, 0, getWidth(), 2, 32, 2);
-        graphics.blit(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, /*? if <26.4-* {*//*Minecraft.getInstance().level == null ? *//*?}*/Screen.FOOTER_SEPARATOR/*? if <26.4-* {*/ /*: Screen.INWORLD_FOOTER_SEPARATOR*//*?}*/, getX(), getBottom(), 0, 0, getWidth(), 2, 32, 2);
+        graphics.blit(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, /*? if <26.4-* {*//*Minecraft.getInstance().level == null ? *//*?}*/menuListBackground/*? if <26.4-* {*//*: inworldMenuListBackground*//*?}*/, getX(), getY(), getRight(), getBottom() + (int) scrollAmount(), getWidth(), getHeight(), 32, 32);
+        graphics.blit(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, /*? if <26.4-* {*//*Minecraft.getInstance().level == null ? *//*?}*/Screen.HEADER_SEPARATOR/*? if <26.4-* {*//*: Screen.INWORLD_HEADER_SEPARATOR*//*?}*/, getX(), getY() - 2, 0, 0, getWidth(), 2, 32, 2);
+        graphics.blit(/*? if <26.4-* {*//*RenderPipelines.GUI_TEXTURED*//*?} else {*/GuiPipeline.TEXTURED/*?}*/, /*? if <26.4-* {*//*Minecraft.getInstance().level == null ? *//*?}*/Screen.FOOTER_SEPARATOR/*? if <26.4-* {*//*: Screen.INWORLD_FOOTER_SEPARATOR*//*?}*/, getX(), getBottom(), 0, 0, getWidth(), 2, 32, 2);
         graphics.enableScissor(getX(), getY(), getRight(), getBottom());
         int height = 4;
         boolean overflows = false;
@@ -80,11 +79,21 @@ class ListWidget extends AbstractContainerWidget {
                 }
             }
         }
+        int width = getWidth() - padding - Math.max(overflows ? scrollbarWidth() : 0, padding);
         height = 4;
         int y = getY() - (int) scrollAmount() - 2;
         for (Option option : options) {
             if (option.visible()) {
-                height += option.render(graphics, padding, y + height, getWidth() - padding - Math.max(overflows ? scrollbarWidth() : 0, padding)/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);
+                if (y + height <= getY() + getHeight()) {
+                    if (getY() <= y + height) {
+                        height += option.render(graphics, padding, y + height, width/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/);
+                    } else {
+                        int optionHeight = option.height(width);
+                        height += 0 <= y + height + optionHeight ? option.render(graphics, padding, y + height, width/*? if <26.4-* {*//*, mouseX, mouseY, deltaTicks*//*?}*/) : optionHeight;
+                    }
+                } else {
+                    height += option.height(width);
+                }
             }
         }
         contentHeight = height;

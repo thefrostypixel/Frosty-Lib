@@ -26,14 +26,17 @@ public class LabeledOption extends ListWidget.Option {
     private Component label = null;
     public LabeledOption label(Component label) {
         this.label = label;
+        width = 0;
         return this;
     }
     public LabeledOption translatableLabel(String labelKey, Object... args) {
         this.label = Component.translatable(labelKey, args);
+        width = 0;
         return this;
     }
     public LabeledOption literalLabel(String labelText) {
         this.label = Component.literal(labelText);
+        width = 0;
         return this;
     }
     public Component label() {
@@ -73,8 +76,14 @@ public class LabeledOption extends ListWidget.Option {
         return widgets;
     }
 
+    private int width = 0;
+    private int height = 0;
     @Override public int height(int width) {
-        return Math.max(label == null ? 20 : 3 + 9 * Minecraft.getInstance().font.split(label, widgets.isEmpty() ? width : Math.max(width - 200, width - Minecraft.getInstance()./*? if <26.2-* {*//*screen*//*?} else {*/gui.screen()/*?}*/.width / 2 + 32)).size(), widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0));
+        if (this.width != width) {
+            this.width = width;
+            height = label == null ? 20 : 3 + 9 * Minecraft.getInstance().font.split(label, widgets.isEmpty() ? width : Math.max(width - 200, width - Minecraft.getInstance()./*? if <26.2-* {*//*screen*//*?} else {*/gui.screen()/*?}*/.width / 2 + 32)).size();
+        }
+        return Math.max(height, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0));
     }
 
     @Override public int render(GuiGraphicsExtractor graphics, int x, int y, int width/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {

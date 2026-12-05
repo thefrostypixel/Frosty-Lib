@@ -38,6 +38,7 @@ public class TitledGroup extends Group {
     public TitledGroup collapsable(boolean collapsable) {
         this.collapsable = collapsable;
         collapsed(collapsed);
+        width = 0;
         return this;
     }
     public boolean collapsable() {
@@ -57,14 +58,17 @@ public class TitledGroup extends Group {
     private Component title = null;
     public TitledGroup title(Component title) {
         this.title = title;
+        width = 0;
         return this;
     }
     public TitledGroup translatableTitle(String titleKey, Object... args) {
         this.title = Component.translatable(titleKey, args);
+        width = 0;
         return this;
     }
     public TitledGroup literalTitle(String titleText) {
         this.title = Component.literal(titleText);
+        width = 0;
         return this;
     }
     public Component title() {
@@ -112,8 +116,14 @@ public class TitledGroup extends Group {
         return widgets;
     }
 
+    private int width = 0;
+    private int height = 0;
     @Override public int height(int width) {
-        return Math.max(collapsable || title != null ? 20 : 0, Math.max(title == null ? 0 : 3 + 9 * Minecraft.getInstance().font.split(title, (widgets.isEmpty() ? width : Math.max(width - 200, width - Minecraft.getInstance()./*? if <26.2-* {*//*screen*//*?} else {*/gui.screen()/*?}*/.width / 2 + 32)) - (collapsable ? 26 : 0)).size(), widgets.isEmpty() ? 0 : Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0))));
+        if (this.width != width) {
+            this.width = width;
+            height = Math.max(collapsable || title != null ? 20 : 0, title == null ? 0 : 3 + 9 * Minecraft.getInstance().font.split(title, (widgets.isEmpty() ? width : Math.max(width - 200, width - Minecraft.getInstance()./*? if <26.2-* {*//*screen*//*?} else {*/gui.screen()/*?}*/.width / 2 + 32)) - (collapsable ? 26 : 0)).size());
+        }
+        return Math.max(height, widgets.isEmpty() ? 0 : Math.max(20, widgets.stream().mapToInt(AbstractWidget::getHeight).max().orElse(0))) + (collapsed ? 0 : super.height(width));
     }
 
     @Override public int render(GuiGraphicsExtractor graphics, int x, int y, int width/*? if <26.4-* {*//*, int mouseX, int mouseY, float deltaTicks*//*?}*/) {
