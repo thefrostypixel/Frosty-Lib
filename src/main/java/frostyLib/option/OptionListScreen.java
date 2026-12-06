@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class OptionListScreen extends Screen {
-    private final Screen parent;
+    public Screen parent;
     public OptionListScreen(Screen parent, Component title) {
         super(title);
         this.parent = parent;

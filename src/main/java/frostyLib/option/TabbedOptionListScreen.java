@@ -27,7 +27,7 @@ public class TabbedOptionListScreen extends Screen {
     private static final Identifier tabActive = Identifier.withDefaultNamespace("widget/tab_selected");
     private static final Identifier tabActiveHighlighted = Identifier.withDefaultNamespace("widget/tab_selected_highlighted");
 
-    private final Screen parent;
+    public Screen parent;
     public TabbedOptionListScreen(Screen parent, Component title) {
         super(title);
         this.parent = parent;
