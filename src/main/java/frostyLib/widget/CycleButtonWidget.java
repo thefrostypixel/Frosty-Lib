@@ -16,24 +16,19 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.IntStream;
 
-public class CycleButtonWidget<T extends CycleButtonWidget.Cyclable> extends Button.Plain {
+public class CycleButtonWidget<T> extends Button.Plain {
     public static <T extends Enum<?> & Cyclable> CycleButtonWidget<T> ofSelected(T selected) {
         return new CycleButtonWidget<T>().options((T[]) selected.getDeclaringClass().getEnumConstants()).selected(selected);
+    }
+    public static <T> CycleButtonWidget<T> ofSelected(T[] options, T selected) {
+        return new CycleButtonWidget<T>().options(options).selected(selected);
     }
 
     public CycleButtonWidget() {
         super(0, 0, 0, 20, Component.empty(), button -> {}, textSupplier -> Component.empty());
-    }
-
-    private T selected = null;
-    public CycleButtonWidget<T> selected(T selected) {
-        this.selected = selected;
-        setMessage(selected == null ? Component.empty() : selected.text());
-        return this;
-    }
-    public T selected() {
-        return selected;
     }
 
     private T[] options = null;
@@ -43,6 +38,26 @@ public class CycleButtonWidget<T extends CycleButtonWidget.Cyclable> extends But
     }
     public T[] options() {
         return options.clone();
+    }
+
+    private T selected = null;
+    public CycleButtonWidget<T> selected(T selected) {
+        this.selected = selected;
+        setMessage(text.apply(selected));
+        return this;
+    }
+    public T selected() {
+        return selected;
+    }
+
+    private Function<T, Component> text = t -> t instanceof Cyclable cyclable ? cyclable.text() : Component.literal(String.valueOf(t));
+    public CycleButtonWidget<T> text(Function<T, Component> text) {
+        this.text = text;
+        setMessage(text.apply(selected));
+        return this;
+    }
+    public Function<T, Component> text() {
+        return text;
     }
 
     private Consumer<T> onCycle = null;
@@ -56,19 +71,13 @@ public class CycleButtonWidget<T extends CycleButtonWidget.Cyclable> extends But
 
     public void cycle(boolean forward) {
         if (options != null) {
-            int index = -1;
-            for (int i = 0; i < options.length; i++) {
-                if (options[i] == selected) {
-                    index = i;
-                    break;
-                }
-            }
+            int index = IntStream.range(0, options.length).filter(i -> options[i] == selected).findFirst().orElse(-1);
             if (index < 0 && options.length > 0) {
                 selected = options[0];
             } else if (index > -1 && options.length > 0) {
                 selected = options[(index + (forward ? 1 : -1) + options.length) % options.length];
             }
-            this.setMessage(selected == null ? Component.empty() : selected.text());
+            this.setMessage(text.apply(selected));
             if (onCycle != null) {
                 onCycle.accept(selected);
             }
