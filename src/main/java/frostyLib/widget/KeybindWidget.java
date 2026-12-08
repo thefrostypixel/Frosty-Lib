@@ -68,7 +68,6 @@ public class KeybindWidget extends Button.Plain {
     @Override public boolean keyPressed(@NonNull KeyEvent event) {
         if (listening) {
             listening = false;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK/*? if <26.4-* {*//*, 1*//*?}*/));
             keybind = event.isEscape() ? InputConstants.UNKNOWN : InputConstants.getKey(event);
             setMessage(keybind.getDisplayName());
             if (onSelect != null) {
@@ -82,7 +81,6 @@ public class KeybindWidget extends Button.Plain {
     @Override public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
         if (listening) {
             listening = false;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK/*? if <26.4-* {*//*, 1*//*?}*/));
             keybind = InputConstants.Type.MOUSE.getOrCreate(event.button());
             setMessage(keybind.getDisplayName());
             if (onSelect != null) {
