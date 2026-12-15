@@ -75,7 +75,17 @@ public interface SavedConfig {
             for (Field field : config.getDeclaredFields()) {
                 if (Modifier.isStatic(field.getModifiers()) == (object == null) && !Modifier.isFinal(field.getModifiers()) && !Modifier.isTransient(field.getModifiers()) && jsonObject.has(field.getName())) {
                     try {
-                        Object value = gson.fromJson(jsonObject.get(field.getName()), field.getGenericType());
+                        Class<?> type = field.getType();
+                        JsonElement element = jsonObject.get(field.getName());
+                        if ((type == boolean.class || type == Boolean.class) && element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+                            String str = element.getAsString();
+                            if (str.equalsIgnoreCase("on")) {
+                                element = new JsonPrimitive(true);
+                            } else if (str.equalsIgnoreCase("off")) {
+                                element = new JsonPrimitive(false);
+                            }
+                        }
+                        Object value = gson.fromJson(element, field.getGenericType());
                         if (value != null || Arrays.stream(field.getAnnotations()).anyMatch(annotation -> annotation.annotationType().getSimpleName().equals("Nullable"))) {
                             field.setAccessible(true);
                             field.set(object, value);

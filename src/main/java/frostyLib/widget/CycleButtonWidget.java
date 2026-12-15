@@ -1,6 +1,7 @@
 package frostyLib.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import frostyLib.util.TranslationPath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.InputWithModifiers;
@@ -20,11 +21,14 @@ import java.util.function.Function;
 import java.util.stream.IntStream;
 
 public class CycleButtonWidget<T> extends Button.Plain {
-    public static <T extends Enum<?> & Cyclable> CycleButtonWidget<T> ofSelected(T selected) {
+    public static <T extends Enum<?>> CycleButtonWidget<T> ofSelected(T selected) {
         return new CycleButtonWidget<T>().options((T[]) selected.getDeclaringClass().getEnumConstants()).selected(selected);
     }
     public static <T> CycleButtonWidget<T> ofSelected(T[] options, T selected) {
         return new CycleButtonWidget<T>().options(options).selected(selected);
+    }
+    public static CycleButtonWidget<Boolean> ofSelected(boolean selected) {
+        return new CycleButtonWidget<Boolean>().options(new Boolean[]{true, false}).selected(selected);
     }
 
     public CycleButtonWidget() {
@@ -50,7 +54,7 @@ public class CycleButtonWidget<T> extends Button.Plain {
         return selected;
     }
 
-    private Function<T, Component> text = t -> t instanceof Cyclable cyclable ? cyclable.text() : Component.literal(String.valueOf(t));
+    private Function<T, Component> text = t -> t instanceof Cyclable cyclable ? cyclable.text() : TranslationPath.Utils.component(t);
     public CycleButtonWidget<T> text(Function<T, Component> text) {
         this.text = text;
         setMessage(text.apply(selected));
@@ -105,6 +109,7 @@ public class CycleButtonWidget<T> extends Button.Plain {
         return false;
     }
 
+    @Deprecated(forRemoval = true) // 26.4 - 1.5.1
     public interface Cyclable {
         @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) @interface TranslationPath {
             String value();
@@ -118,6 +123,7 @@ public class CycleButtonWidget<T> extends Button.Plain {
         }
     }
 
+    @Deprecated(forRemoval = true) // 26.4 - 1.5.1
     public enum Togglable implements Cyclable {
         On(true, Component.translatable("options.on")), Off(false, Component.translatable("options.off"));
 
